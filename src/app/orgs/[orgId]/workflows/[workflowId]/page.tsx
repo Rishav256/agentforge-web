@@ -6,6 +6,8 @@ import { getOrgIfMember } from '@/lib/graphql/orgs';
 import { WorkflowCanvas } from '@/components/canvas/WorkflowCanvas';
 import { TriggerRunButton } from '@/components/canvas/TriggerRunButton';
 import { AddStepButton } from '@/components/canvas/AddStepButton';
+import { TriggersPanel } from '@/components/canvas/TriggersPanel';
+import { getWorkflowTriggers } from '@/lib/graphql/triggers';
 
 export default async function WorkflowBuilderPage({
   params,
@@ -15,9 +17,10 @@ export default async function WorkflowBuilderPage({
   const { orgId, workflowId } = await params;
   const nhost = await createNhostClient();
 
-  const [workflow, org] = await Promise.all([
+  const [workflow, org, triggers] = await Promise.all([
     getWorkflowDetail(nhost, workflowId),
     getOrgIfMember(nhost, orgId),
+    getWorkflowTriggers(nhost, workflowId),
   ]);
 
   if (!workflow || !org) {
@@ -37,6 +40,10 @@ export default async function WorkflowBuilderPage({
             <>
               <TriggerRunButton orgId={orgId} workflowId={workflowId} />
               <AddStepButton workflowId={workflowId} />
+              <TriggersPanel
+                workflowId={workflowId}
+                initialTriggers={triggers}
+              />
             </>
           )}
           <Link
