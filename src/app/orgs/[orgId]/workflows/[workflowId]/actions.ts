@@ -9,11 +9,8 @@ import {
   deleteStep,
   type StepType,
 } from '@/lib/graphql/workflow-steps';
-import {
-  createTrigger,
-  deleteTrigger,
-  type TriggerType,
-} from '@/lib/graphql/triggers';
+import { randomUUID } from 'node:crypto';
+import { createTrigger, deleteTrigger } from '@/lib/graphql/triggers';
 
 const UPDATE_STEP_POSITION = `
   mutation UpdateStepPosition($stepId: uuid!, $position: jsonb!) {
@@ -82,15 +79,17 @@ export async function deleteStepAction(
 
 export async function createTriggerAction(
   workflowId: string,
-  type: TriggerType,
-  config: Record<string, unknown>,
-): Promise<{ success: boolean; error?: string; triggerId?: string }> {
+): Promise<
+  | { success: true; triggerId: string; secret: string }
+  | { success: false; error: string }
+> {
   const nhost = await createNhostClient();
-  const result = await createTrigger(nhost, workflowId, type, config);
-  if (result.success) {
-    return { success: true, triggerId: result.triggerId };
+  const secret = randomUUID();
+  const result = await createTrigger(nhost, workflowId, 'webhook', { secret });
+  if (!result.success) {
+    return { success: false, error: result.error };
   }
-  return { success: false, error: result.error };
+  return { success: true, triggerId: result.triggerId, secret };
 }
 
 export async function deleteTriggerAction(

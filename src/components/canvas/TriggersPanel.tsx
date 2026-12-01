@@ -33,16 +33,13 @@ export function TriggersPanel({
     setError(null);
     setIsCreating(true);
 
-    const secret = crypto.randomUUID();
-    const result = await createTriggerAction(workflowId, 'webhook', {
-      secret,
-    });
+    const result = await createTriggerAction(workflowId);
 
-    if (result.success && result.triggerId) {
-      setJustCreated({ id: result.triggerId, secret });
+    if (result.success) {
+      setJustCreated({ id: result.triggerId, secret: result.secret });
       setTriggers((prev) => [
         {
-          id: result.triggerId!,
+          id: result.triggerId,
           type: 'webhook',
           createdAt: new Date().toISOString(),
         },
@@ -50,7 +47,7 @@ export function TriggersPanel({
       ]);
       router.refresh();
     } else {
-      setError(result.error ?? 'Failed to create trigger');
+      setError(result.error);
     }
     setIsCreating(false);
   };
