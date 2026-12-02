@@ -9,7 +9,7 @@ import {
   deleteStep,
   type StepType,
 } from '@/lib/graphql/workflow-steps';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createTrigger, deleteTrigger } from '@/lib/graphql/triggers';
 
 const UPDATE_STEP_POSITION = `
@@ -85,7 +85,10 @@ export async function createTriggerAction(
 > {
   const nhost = await createNhostClient();
   const secret = randomUUID();
-  const result = await createTrigger(nhost, workflowId, 'webhook', { secret });
+  const secretHash = createHash('sha256').update(secret).digest('hex');
+  const result = await createTrigger(nhost, workflowId, 'webhook', {
+    secretHash,
+  });
   if (!result.success) {
     return { success: false, error: result.error };
   }
