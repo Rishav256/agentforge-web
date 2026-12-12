@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Panel } from '@/components/ui/Panel';
 import SignInForm from './SignInForm';
+import { isSignUpEnabled } from '@/lib/nhost/config';
 
 export default async function SignIn({
   searchParams,
@@ -22,12 +23,14 @@ export default async function SignIn({
 
         <SignInForm initialError={error} />
 
-        <p className="mt-6 text-center text-sm text-text-secondary">
-          Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-teal hover:text-teal-bright">
-            Sign up
-          </Link>
-        </p>
+        {isSignUpEnabled() && (
+          <p className="mt-6 text-center text-sm text-text-secondary">
+            Don&apos;t have an account?{' '}
+            <Link href="/signup" className="text-teal hover:text-teal-bright">
+              Sign up
+            </Link>
+          </p>
+        )}
       </Panel>
     </div>
   );

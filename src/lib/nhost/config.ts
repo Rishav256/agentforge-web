@@ -15,3 +15,7 @@ export function getFunctionsBaseUrl(): string {
   const { region, subdomain } = getNhostConfig();
   return `https://${subdomain}.functions.${region}.nhost.run/v1`;
 }
+
+export function isSignUpEnabled(): boolean {
+  return process.env['SIGNUP_ENABLED'] === 'true';
+}

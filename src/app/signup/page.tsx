@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Panel } from '@/components/ui/Panel';
 import SignUpForm from './SignUpForm';
+import { isSignUpEnabled } from '@/lib/nhost/config';
 
 export default function SignUp() {
   return (
@@ -13,7 +14,13 @@ export default function SignUp() {
           AgentForge Control Station
         </p>
 
-        <SignUpForm />
+        {isSignUpEnabled() ? (
+          <SignUpForm />
+        ) : (
+          <p className="text-sm text-text-secondary">
+            This demo is invite-only. Sign in with the account you were given.
+          </p>
+        )}
 
         <p className="mt-6 text-center text-sm text-text-secondary">
           Already have an account?{' '}
