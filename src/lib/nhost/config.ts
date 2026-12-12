@@ -1,0 +1,12 @@
+export function getNhostConfig(): { region: string; subdomain: string } {
+  const region = process.env['NHOST_REGION'];
+  const subdomain = process.env['NHOST_SUBDOMAIN'];
+
+  if (!region || !subdomain) {
+    throw new Error(
+      'NHOST_REGION and NHOST_SUBDOMAIN must both be set (see .env.local)',
+    );
+  }
+
+  return { region, subdomain };
+}

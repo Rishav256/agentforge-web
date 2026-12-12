@@ -5,6 +5,7 @@ import {
 } from '@nhost/nhost-js/session';
 import { cookies } from 'next/headers';
 import type { NextRequest, NextResponse } from 'next/server';
+import { getNhostConfig } from './config';
 
 const key = DEFAULT_SESSION_KEY;
 
@@ -16,8 +17,7 @@ export async function createNhostClient(): Promise<NhostClient> {
   const cookieStore = await cookies();
 
   return createServerClient({
-    region: process.env['NHOST_REGION'] || 'local',
-    subdomain: process.env['NHOST_SUBDOMAIN'] || 'local',
+    ...getNhostConfig(),
     storage: {
       get: (): StoredSession | null => {
         const s = cookieStore.get(key)?.value || null;
@@ -43,8 +43,7 @@ export async function handleNhostProxy(
   response: NextResponse<unknown>,
 ): Promise<StoredSession | null> {
   const nhost = createServerClient({
-    region: process.env['NHOST_REGION'] || 'local',
-    subdomain: process.env['NHOST_SUBDOMAIN'] || 'local',
+    ...getNhostConfig(),
     storage: {
       get: (): StoredSession | null => {
         const raw = request.cookies.get(key)?.value || null;

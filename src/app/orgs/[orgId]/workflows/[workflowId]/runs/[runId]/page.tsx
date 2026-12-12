@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { createNhostClient } from '@/lib/nhost/server';
+import { getNhostConfig } from '@/lib/nhost/config';
 import { getRunDetail } from '@/lib/graphql/runs';
 import { getGraphqlWsUrl } from '@/lib/nhost/ws-url';
 import { LiveRunDetail } from '@/components/canvas/LiveRunDetail';
@@ -17,10 +18,8 @@ export default async function RunDetailPage({
     notFound();
   }
 
-  const wsUrl = getGraphqlWsUrl(
-    process.env['NHOST_REGION'] || 'local',
-    process.env['NHOST_SUBDOMAIN'] || 'local',
-  );
+  const { region, subdomain } = getNhostConfig();
+  const wsUrl = getGraphqlWsUrl(region, subdomain);
 
   return (
     <LiveRunDetail
