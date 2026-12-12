@@ -1,6 +1,7 @@
 'use server';
 
 import type { NhostClient } from '@nhost/nhost-js';
+import { getFunctionsBaseUrl } from '@/lib/nhost/config';
 import { createNhostClient } from '@/lib/nhost/server';
 import { triggerWorkflowRun as triggerWorkflowRunQuery } from '@/lib/graphql/actions';
 import {
@@ -48,7 +49,6 @@ export async function updateStepPosition(
 }
 
 export async function triggerRun(workflowId: string) {
-  console.log('[triggerRun] workflowId received:', workflowId);
   const nhost = await createNhostClient();
   return triggerWorkflowRunQuery(nhost, workflowId);
 }
@@ -80,7 +80,7 @@ export async function deleteStepAction(
 export async function createTriggerAction(
   workflowId: string,
 ): Promise<
-  | { success: true; triggerId: string; secret: string }
+  | { success: true; triggerId: string; webhookUrl: string }
   | { success: false; error: string }
 > {
   const nhost = await createNhostClient();
@@ -92,7 +92,12 @@ export async function createTriggerAction(
   if (!result.success) {
     return { success: false, error: result.error };
   }
-  return { success: true, triggerId: result.triggerId, secret };
+
+  const url = new URL(`${getFunctionsBaseUrl()}/webhook-trigger`);
+  url.searchParams.set('trigger_id', result.triggerId);
+  url.searchParams.set('secret', secret);
+
+  return { success: true, triggerId: result.triggerId, webhookUrl: url.href };
 }
 
 export async function deleteTriggerAction(

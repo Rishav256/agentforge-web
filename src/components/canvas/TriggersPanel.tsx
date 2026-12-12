@@ -23,8 +23,7 @@ export function TriggersPanel({
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [justCreated, setJustCreated] = useState<{
-    id: string;
-    secret: string;
+    webhookUrl: string;
   } | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
   const router = useRouter();
@@ -36,7 +35,7 @@ export function TriggersPanel({
     const result = await createTriggerAction(workflowId);
 
     if (result.success) {
-      setJustCreated({ id: result.triggerId, secret: result.secret });
+      setJustCreated({ webhookUrl: result.webhookUrl });
       setTriggers((prev) => [
         {
           id: result.triggerId,
@@ -99,7 +98,7 @@ export function TriggersPanel({
             again:
           </span>
           <code className="break-all text-text-primary">
-            {`https://local.functions.local.nhost.run/v1/webhook-trigger?trigger_id=${justCreated.id}&secret=${justCreated.secret}`}
+            {justCreated.webhookUrl}
           </code>
           <button
             onClick={() => setJustCreated(null)}

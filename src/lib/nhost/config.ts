@@ -10,3 +10,8 @@ export function getNhostConfig(): { region: string; subdomain: string } {
 
   return { region, subdomain };
 }
+
+export function getFunctionsBaseUrl(): string {
+  const { region, subdomain } = getNhostConfig();
+  return `https://${subdomain}.functions.${region}.nhost.run/v1`;
+}
