@@ -1,5 +1,16 @@
 import type { NhostClient } from '@nhost/nhost-js';
 
+// nhost-js throws an error carrying the server response in `body`.
+// Anything else (network failure, bug) falls back to the generic message.
+function errorMessage(err: unknown, fallback: string): string {
+  if (typeof err !== 'object' || err === null || !('body' in err)) {
+    return fallback;
+  }
+  const body = (err as { body?: { errors?: { message?: unknown }[] } }).body;
+  const message = body?.errors?.[0]?.message;
+  return typeof message === 'string' && message ? message : fallback;
+}
+
 const TRIGGER_WORKFLOW_RUN = `
   mutation TriggerWorkflowRun($workflowId: uuid!) {
     triggerWorkflowRun(input: { workflow_id: $workflowId }) {
@@ -42,7 +53,10 @@ export async function triggerWorkflowRun(
     };
   } catch (err) {
     console.error('[triggerWorkflowRun] Raw error:', err);
-    return { success: false, error: 'Failed to trigger run' };
+    return {
+      success: false,
+      error: errorMessage(err, 'Failed to trigger run'),
+    };
   }
 }
 
@@ -83,6 +97,9 @@ export async function approveStep(
     return { success: true };
   } catch (err) {
     console.error('[approveStep] Raw error:', err);
-    return { success: false, error: 'Failed to approve step' };
+    return {
+      success: false,
+      error: errorMessage(err, 'Failed to approve step'),
+    };
   }
 }
