@@ -1,11 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Panel } from '@/components/ui/Panel';
 import { exchangeCode } from './actions';
 
-export default function Verify() {
+function VerifyShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex flex-1 items-center justify-center bg-bg p-6">
+      <Panel className="w-full max-w-sm p-8 text-center">{children}</Panel>
+    </div>
+  );
+}
+
+const verifying = <p className="text-sm text-text-secondary">Verifying…</p>;
+
+function VerifyContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<'verifying' | 'error'>('verifying');
@@ -45,17 +55,21 @@ export default function Verify() {
     });
   }, [searchParams, router]);
 
+  if (status === 'verifying') return verifying;
+
   return (
-    <div className="flex flex-1 items-center justify-center bg-bg p-6">
-      <Panel className="w-full max-w-sm p-8 text-center">
-        {status === 'verifying' ? (
-          <p className="text-sm text-text-secondary">Verifying…</p>
-        ) : (
-          <div className="rounded-md border border-red/30 bg-red/10 px-4 py-3 text-sm text-red">
-            {error}
-          </div>
-        )}
-      </Panel>
+    <div className="rounded-md border border-red/30 bg-red/10 px-4 py-3 text-sm text-red">
+      {error}
     </div>
+  );
+}
+
+export default function Verify() {
+  return (
+    <VerifyShell>
+      <Suspense fallback={verifying}>
+        <VerifyContent />
+      </Suspense>
+    </VerifyShell>
   );
 }
